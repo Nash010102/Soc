@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOC OPERATOR OS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x1F6E1;</text></svg>">
+</head>
+<body>
+    <!-- BOOT SCREEN -->
+    <div id="boot-screen">
+        <div class="boot-container">
+            <div class="boot-logo">&#x1F6E1;</div>
+            <div class="boot-title">SOC OPERATOR OS</div>
+            <div class="boot-subtitle">COMMAND CENTER v1.0</div>
+            <div id="boot-messages"></div>
+            <div class="boot-progress-track">
+                <div id="boot-progress" class="boot-progress-bar"></div>
+            </div>
+            <div id="boot-percent" class="boot-percent">0%</div>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <div id="dashboard" class="hidden">
+        <!-- ZONE 1: TOP BAR -->
+        <header id="top-bar">
+            <div class="top-bar-left">
+                <div class="top-bar-item">
+                    <span class="tb-label">OPERATOR</span>
+                    <span id="op-name" class="tb-value bold clickable" onclick="SOC.ui.openSettings()">OPERATOR</span>
+                </div>
+                <span id="op-tier" class="tier-badge clickable" onclick="SOC.ui.openSettings()">L1</span>
+                <div class="top-bar-item">
+                    <span class="tb-label">FOCUS</span>
+                    <span id="op-focus" class="tb-value accent">Incident Triage</span>
+                </div>
+                <div class="top-bar-item">
+                    <span class="tb-label">INCIDENTS</span>
+                    <span id="op-incidents" class="tb-value bold">0</span>
+                </div>
+            </div>
+            <div class="top-bar-right">
+                <div class="top-bar-item">
+                    <span class="tb-label">CEILING</span>
+                    <div id="ceiling-blocks" class="ceiling-blocks"></div>
+                </div>
+                <div class="top-bar-item">
+                    <span id="current-date" class="tb-value dim"></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ZONE 2: PROGRESS INTELLIGENCE STRIP -->
+        <div id="progress-strip">
+            <div class="metric-cell"><span class="m-dot red"></span><span class="m-label">ESCALATION</span><span id="m-escalation" class="m-val">0%</span></div>
+            <div class="metric-cell"><span class="m-dot yellow"></span><span class="m-label">AVG TIME</span><span id="m-avgtime" class="m-val">0m</span></div>
+            <div class="metric-cell"><span class="m-dot green"></span><span class="m-label">MITRE COV</span><span id="m-mitre" class="m-val">0%</span></div>
+            <div class="metric-cell"><span class="m-dot blue"></span><span class="m-label">DETECTIONS</span><span id="m-detections" class="m-val">0</span></div>
+            <div class="metric-cell"><span class="m-dot dim"></span><span class="m-label">WEAK SOURCE</span><span id="m-weaksrc" class="m-val">--</span></div>
+            <div class="metric-cell"><span class="m-dot dark"></span><span class="m-label">FAIL LEVEL</span><span id="m-faillvl" class="m-val">--</span></div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div id="main-content">
+            <!-- ZONE 3: MODULE GRID -->
+            <div id="module-grid"></div>
+            <!-- ZONE 4: PERFORMANCE PANEL -->
+            <aside id="perf-panel">
+                <div class="panel-header">PERFORMANCE</div>
+                <div class="perf-block">
+                    <div class="perf-label">HIGHEST SOLVED</div>
+                    <div id="perf-highest" class="diff-row"></div>
+                </div>
+                <div class="perf-block">
+                    <div class="perf-label">ACCURACY / DIFFICULTY</div>
+                    <div id="perf-accuracy"></div>
+                </div>
+                <div class="perf-block">
+                    <div class="perf-label">INCIDENTS / WEEK</div>
+                    <div id="perf-weekly" class="weekly-chart"></div>
+                </div>
+                <div class="perf-block">
+                    <div class="perf-label">TRENDS</div>
+                    <div id="perf-trends"></div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- ZONE 5: STRATEGIC GROWTH RADAR -->
+        <div id="growth-radar">
+            <div class="panel-header">STRATEGIC GROWTH RADAR</div>
+            <div id="radar-container"></div>
+        </div>
+    </div>
+
+    <!-- MODULE MODAL -->
+    <div id="mod-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div id="mod-head" class="modal-head">
+                <div>
+                    <h2 id="mod-title" class="modal-title"></h2>
+                    <p id="mod-desc" class="modal-desc"></p>
+                </div>
+                <button class="modal-x" onclick="SOC.ui.closeModal()">&times;</button>
+            </div>
+            <div id="mod-status" class="modal-status"></div>
+            <div id="mod-body" class="modal-body"></div>
+            <div class="modal-notes">
+                <div class="notes-hdr">OPERATOR NOTES</div>
+                <textarea id="mod-notes" class="notes-area" placeholder="Record observations, insights, patterns..."></textarea>
+                <button class="btn-accent" onclick="SOC.ui.saveNotes()">SAVE NOTES</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="cfg-modal" class="modal-overlay hidden">
+        <div class="modal-box narrow">
+            <div class="modal-head">
+                <div><h2 class="modal-title">OPERATOR CONFIG</h2></div>
+                <button class="modal-x" onclick="SOC.ui.closeCfg()">&times;</button>
+            </div>
+            <div class="modal-body" style="padding:16px;">
+                <div class="fg"><label class="fl">OPERATOR NAME</label><input id="cfg-name" class="fi" maxlength="24"></div>
+                <div class="fg"><label class="fl">CURRENT TIER</label><select id="cfg-tier" class="fi"><option value="L1">L1 - Junior Analyst</option><option value="L2">L2 - Senior Analyst</option><option value="L3">L3 - Lead / Hunter</option></select></div>
+                <div class="fg"><label class="fl">CURRENT FOCUS</label><input id="cfg-focus" class="fi" maxlength="48"></div>
+                <div class="fg"><label class="fl">DIFFICULTY CEILING (1-5)</label><input id="cfg-ceil" class="fi" type="number" min="1" max="5"></div>
+                <button class="btn-accent" onclick="SOC.ui.saveCfg()" style="margin-top:8px">SAVE</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/radar.js"></script>
+    <script src="js/modules.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
